@@ -2,9 +2,9 @@ run: server
 	@./server
 	@echo
 
-server : server.c
-	@gcc -o server server.c 
+server : server.cpp
+	@gcc -o server server.cpp 
 
-client : client.c
-	@gcc -o client client.c
+client : client.cpp
+	@gcc -o client client.cpp
 	@./client
