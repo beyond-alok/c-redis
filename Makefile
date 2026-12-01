@@ -1,10 +1,10 @@
 run: server 
-	@./server
+	@./bin/server
 	@echo
 
 server : server.cpp
-	@gcc -o server server.cpp 
+	@gcc -o bin/server server.cpp 
 
 client : client.cpp
-	@gcc -o client client.cpp
-	@./client
+	@gcc -o bin/client client.cpp
+	@./bin/client
