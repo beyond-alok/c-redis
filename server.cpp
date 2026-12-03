@@ -3,8 +3,8 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
-#include <stdbool.h>
 #include <string.h>
+#include "utils.h"
 
 
 int do_something(int connfd) {
@@ -20,6 +20,48 @@ int do_something(int connfd) {
 	write(connfd,&wbuff,strlen(wbuff));
 
 	return 0;
+}
+
+int one_request(int connfd){
+
+	//read 4 byte header
+	char rbuff[4+k_max_msg+1] = {};
+
+	int32_t err = read_full(connfd,rbuff,4);
+	if (err) {
+		if (err ==0) {
+			printf("EOF");
+		}else {
+			printf("read error()");
+		}
+		return err;
+	}
+
+	uint32_t len = 0;
+	memcpy(&len,rbuff,4);
+	if (len > k_max_msg) {
+		printf("msg too long");
+		return -1;
+	}
+
+	// read msg body
+	err = read_full(connfd,&rbuff[4],len);
+	if (err) {
+		printf("read error()");
+		return err;
+	}
+
+	rbuff[4 + len] = '\0';
+	printf("client says : %s\n",&rbuff[4]);
+
+
+	// reply
+	const char reply[] = "world";
+	char wbuff[4 + sizeof(reply)];
+	len = (uint32_t)strlen(reply);
+	memcpy(wbuff,&len,4);
+	memcpy(&wbuff[4],reply,len);
+	return write_all(connfd,wbuff,4+len);
 }
 
 int main() {
@@ -59,7 +101,12 @@ int main() {
 		if (connfd < 0) {
 			continue;
 		}
-		do_something(connfd);
+		while(true){
+			uint32_t err = one_request(connfd);
+			if (err){
+				break;
+			}
+		}
 		close(fd);
 	}
 
